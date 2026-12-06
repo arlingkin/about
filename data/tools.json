@@ -12,6 +12,9 @@
     "supabase",
     "opencode",
     "claude",
+    "gemini",
+    "antigravity",
+    "termux",
     "github",
     "vercel",
     "netlify",
@@ -67,8 +70,11 @@
       },
       "tools": [
         "claude",
-        "github",
+        "gemini",
+        "antigravity",
         "opencode",
+        "termux",
+        "github",
         "git"
       ]
     },
@@ -246,6 +252,39 @@
       "desc": {
         "en": "AI assistant for coding, writing, and review.",
         "id": "Asisten AI untuk coding, menulis, dan review."
+      }
+    },
+    {
+      "id": "gemini",
+      "key": "gm",
+      "name": "Gemini AI",
+      "url": "https://gemini.google.com/",
+      "icon": "gemini",
+      "desc": {
+        "en": "Google AI assistant for reasoning, research, and code.",
+        "id": "Asisten AI Google untuk penalaran, riset, dan kode."
+      }
+    },
+    {
+      "id": "antigravity",
+      "key": "agy",
+      "name": "Antigravity",
+      "url": "https://antigravity.google/",
+      "icon": "antigravity",
+      "desc": {
+        "en": "Agentic AI IDE & agy CLI coding agent.",
+        "id": "IDE AI agentik & agen coding CLI agy."
+      }
+    },
+    {
+      "id": "termux",
+      "key": "tm",
+      "name": "Termux",
+      "url": "https://termux.dev/",
+      "icon": "termux",
+      "desc": {
+        "en": "Terminal emulator and Linux environment on Android.",
+        "id": "Emulator terminal dan lingkungan Linux di Android."
       }
     },
     {

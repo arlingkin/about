@@ -255,6 +255,9 @@ html.js .reveal.in { will-change: auto; }
 .tool-chip[aria-label="Firebase"] { --chip: #ffca28; }
 .tool-chip[aria-label="Supabase"] { --chip: #3ecf8e; }
 .tool-chip[aria-label="OpenCode"] { --chip: var(--cyan); }
+.tool-chip[aria-label="Gemini AI"] { --chip: #4285f4; }
+.tool-chip[aria-label="Antigravity"] { --chip: #3186ff; }
+.tool-chip[aria-label="Termux"] { --chip: #4ade80; }
 @media (max-width: 620px) { .tool-marquee-track.is-reverse { animation-duration: 30s; } }
 @media (prefers-reduced-motion: reduce) {
   .tool-marquee-track [data-clone], .tool-marquee-track.is-reverse { display: none; }

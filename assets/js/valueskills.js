@@ -10,8 +10,11 @@ window.SKILL_VALUES = {
   vscode:      68,
 
   claude:      84,
-  github:      89,
+  gemini:      85,
+  antigravity: 82,
   opencode:    80,
+  termux:      84,
+  github:      89,
   git:         66,
 
   firebase:    57,
