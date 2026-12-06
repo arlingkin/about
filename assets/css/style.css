@@ -71,7 +71,7 @@ a:focus-visible, button:focus-visible {
   text-transform: uppercase;
 }
 
-main { overflow: hidden; }
+main { overflow-x: clip; }
 main#top { margin-top: 56px; }
 
 .hero { padding: 86px 0 62px; border-bottom: 1px solid var(--line); }
@@ -304,9 +304,11 @@ nav { display: flex; gap: 22px; color: var(--muted); flex-wrap: wrap; justify-co
 .project-row {
   display: grid; grid-template-columns: 72px 1fr auto; gap: 20px; align-items: center;
   padding: 26px 0; border-bottom: 1px solid var(--line);
-  transition: background var(--dur) var(--ease), transform var(--dur-slow) var(--ease), padding-left var(--dur) var(--ease);
+  transition: background var(--dur) var(--ease);
 }
-.project-row:hover { background: rgba(120,166,255,.06); padding-left: 10px; }
+.project-row:hover { background: rgba(120,166,255,.06); }
+.project-num, .project-main { transition: transform var(--dur) var(--ease); }
+.project-row:hover .project-num, .project-row:hover .project-main { transform: translate3d(8px, 0, 0); }
 .project-num { font: 500 .9375rem/1 var(--font-mono); color: var(--blue); }
 .project-main h3 { margin: 0 0 6px; font-size: 22px; letter-spacing: -.03em; transition: color var(--dur) var(--ease); }
 .project-row:hover .project-main h3 { color: var(--blue); }
@@ -398,12 +400,10 @@ nav { display: flex; gap: 22px; color: var(--muted); flex-wrap: wrap; justify-co
 
 html.js .reveal {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translate3d(0, 18px, 0);
   transition:
     opacity var(--dur-slow) var(--ease),
-    transform var(--dur-slow) var(--ease),
-    filter var(--dur-slow) var(--ease),
-    clip-path var(--dur-slow) var(--ease);
+    transform var(--dur-slow) var(--ease);
   transition-delay: var(--d, 0ms);
   will-change: opacity, transform;
 }

@@ -77,6 +77,7 @@
   };
   const stopAmbient = () => { clearInterval(popTimer); popTimer = null; };
   document.addEventListener('visibilitychange', () => (document.hidden ? stopAmbient() : startAmbient()), opts);
+  reduced.addEventListener('change', () => (reduced.matches ? stopAmbient() : startAmbient()), opts);
   startAmbient();
 
   const greeting = document.querySelector('[data-greeting]');
@@ -186,9 +187,7 @@
     el.textContent = decodeURIComponent(location.pathname).slice(0, 48);
   });
 
-  document.addEventListener('click', e => {
-    if (e.target.closest('.lang-btn')) setTimeout(updateGreeting, 0);
-  }, opts);
+  document.addEventListener('arlingkin:langchange', updateGreeting, opts);
 
   addEventListener('pagehide', () => {
     stopAmbient();
@@ -345,6 +344,7 @@
   const controller = new AbortController();
   const opts = { signal: controller.signal, passive: true };
   const SPOT = '.article, .skill, .icon-card, .auto-card, .contact-card, .project-row';
+  const GLOW_CARD = '.article, .skill, .icon-card, .contact-card';
   const MAGNET = '.cta, .read-link, .to-top, .footer-copy, .theme-toggle';
   let glow = null, frame = null, last = null, magnet = null, glowOn = false, live = 0;
 
@@ -363,18 +363,25 @@
       if (!glowOn) { glowOn = true; glow.classList.add('on'); }
     }
     const card = target?.closest?.(SPOT);
-    if (card) {
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty('--px', `${x - rect.left}px`);
-      card.style.setProperty('--py', `${y - rect.top}px`);
+    const cardRect = card ? card.getBoundingClientRect() : null;
+    const el = !reduced.matches ? target?.closest?.(MAGNET) : null;
+    const elRect = el ? el.getBoundingClientRect() : null;
+
+    if (card && cardRect) {
+      const px = `${x - cardRect.left}px`;
+      const py = `${y - cardRect.top}px`;
+      card.style.setProperty('--px', px);
+      card.style.setProperty('--py', py);
+      if (card.matches(GLOW_CARD)) {
+        card.style.setProperty('--mx', px);
+        card.style.setProperty('--my', py);
+      }
     }
     if (reduced.matches) return;
-    const el = target?.closest?.(MAGNET);
     if (el !== magnet) resetMagnet();
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const dx = (x - rect.left - rect.width / 2) / rect.width;
-    const dy = (y - rect.top - rect.height / 2) / rect.height;
+    if (!el || !elRect) return;
+    const dx = (x - elRect.left - elRect.width / 2) / elRect.width;
+    const dy = (y - elRect.top - elRect.height / 2) / elRect.height;
     el.style.translate = `${(dx * 10).toFixed(1)}px ${(dy * 8).toFixed(1)}px`;
     magnet = el;
   };
@@ -469,24 +476,6 @@
 })();
 
 (() => {
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const SEL = '.article, .skill, .icon-card, .contact-card';
-  let frame = null, x = 0, y = 0, target = null;
-  const paint = () => {
-    frame = null;
-    const r = target.getBoundingClientRect();
-    target.style.setProperty('--mx', `${x - r.left}px`);
-    target.style.setProperty('--my', `${y - r.top}px`);
-  };
-  document.addEventListener('pointermove', e => {
-    const t = e.target.closest?.(SEL);
-    if (!t) return;
-    target = t; x = e.clientX; y = e.clientY;
-    if (frame === null) frame = requestAnimationFrame(paint);
-  }, { passive: true });
-})();
-
-(() => {
   const header = document.querySelector('.site-header');
   if (!header || document.querySelector('.nf')) return;
   let segs;
@@ -514,4 +503,39 @@
   });
   trail.appendChild(ol);
   header.insertAdjacentElement('afterend', trail);
+})();
+
+(() => {
+  const controller = new AbortController();
+  const { signal } = controller;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'back-top-fab';
+  btn.textContent = '↑';
+  const syncLabel = () => {
+    const label = document.documentElement.lang === 'id' ? 'Kembali ke atas' : 'Back to top';
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+  };
+  syncLabel();
+  document.body.appendChild(btn);
+
+  let ticking = false;
+  const update = () => {
+    btn.classList.toggle('is-visible', scrollY > 420);
+    ticking = false;
+  };
+  addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { signal, passive: true });
+  btn.addEventListener('click', () => {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  }, { signal });
+  document.addEventListener('arlingkin:langchange', syncLabel, { signal });
+  addEventListener('pagehide', () => {
+    btn.remove();
+    controller.abort();
+  }, { once: true });
+  update();
 })();
