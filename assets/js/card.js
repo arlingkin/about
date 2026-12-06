@@ -122,7 +122,8 @@
     const io = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; sync(); });
     const ro = new ResizeObserver(() => { setup(); sync(); });
     document.addEventListener('visibilitychange', sync, { signal });
-    signal.addEventListener('abort', () => { pause(); io.disconnect(); ro.disconnect(); });
+    reduced.addEventListener('change', sync, { signal });
+    signal.addEventListener('abort', () => { pause(); io.disconnect(); ro.disconnect(); canvas.remove(); });
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
       if (signal.aborted) return;
       ro.observe(art);

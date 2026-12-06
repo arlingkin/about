@@ -125,11 +125,17 @@
   };
 
   const pad = n => String(n).padStart(2, '0');
-  const dateFmt = () => new Intl.DateTimeFormat(lang() === 'id' ? 'id-ID' : 'en-GB', {
-    weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
-  });
+  const dateFmtCache = {};
+  const dateFmt = () => {
+    const l = lang();
+    return dateFmtCache[l] || (dateFmtCache[l] = new Intl.DateTimeFormat(l === 'id' ? 'id-ID' : 'en-GB', {
+      weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
+    }));
+  };
+  const relFmtCache = {};
   const relative = date => {
-    const f = new Intl.RelativeTimeFormat(lang(), { numeric: 'auto' });
+    const l = lang();
+    const f = relFmtCache[l] || (relFmtCache[l] = new Intl.RelativeTimeFormat(l, { numeric: 'auto' }));
     const diff = (date - Date.now()) / 1000;
     const abs = Math.abs(diff);
     if (abs < 3600) return f.format(Math.round(diff / 60), 'minute');
@@ -179,8 +185,7 @@
     if (!reduced.matches && total !== lastSecond) {
       lastSecond = total;
       el.s.classList.remove('tick');
-      void el.s.offsetWidth;
-      el.s.classList.add('tick');
+      requestAnimationFrame(() => { if (!controller.signal.aborted) el.s.classList.add('tick'); });
     }
   };
 
@@ -241,9 +246,7 @@
     load(id);
   }, { signal: controller.signal }));
 
-  document.addEventListener('click', e => {
-    if (e.target.closest('.lang-btn')) setTimeout(renderStatic, 0);
-  }, { signal: controller.signal });
+  document.addEventListener('arlingkin:langchange', renderStatic, { signal: controller.signal });
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()), { signal: controller.signal });
 
   let observer = null;

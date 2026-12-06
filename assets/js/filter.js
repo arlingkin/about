@@ -77,9 +77,15 @@
   const pop = (el, idx = 0) => {
     el.classList.remove('filter-pop');
     el.style.setProperty('--pop-i', Math.min(idx, 6));
-    void el.offsetWidth;
-    el.classList.add('filter-pop');
-    setTimeout(() => el.classList.remove('filter-pop'), 650);
+    requestAnimationFrame(() => {
+      if (controller.signal.aborted || el.hidden) return;
+      el.classList.add('filter-pop');
+      const done = () => {
+        el.classList.remove('filter-pop');
+        el.style.removeProperty('--pop-i');
+      };
+      el.addEventListener('animationend', done, { once: true, signal: controller.signal });
+    });
   };
 
   const syncUrl = q => {
@@ -152,12 +158,17 @@
     }
 
     let popIdx = 0;
+    const toPop = [];
     rows.forEach(r => {
       const visible = shown.has(r);
-      if (visible && r.el.hidden && !first) pop(r.el, popIdx++);
+      const wasHidden = r.el.hidden;
       r.el.hidden = !visible;
-      if (visible) r.el.classList.add('in');
+      if (visible) {
+        r.el.classList.add('in');
+        if (wasHidden && !first) toPop.push([r.el, popIdx++]);
+      }
     });
+    toPop.forEach(([el, idx]) => pop(el, idx));
     groups.forEach(g => { g.hidden = !rows.some(r => r.group === g && shown.has(r)); });
     idle.forEach(el => { el.hidden = active; });
     renderPagination(totalPages, pagedRows.length);
@@ -182,23 +193,53 @@
     first = false;
   };
 
+  let inputFrame = null;
+  const scheduleRender = () => {
+    if (inputFrame !== null) return;
+    inputFrame = requestAnimationFrame(() => {
+      inputFrame = null;
+      render();
+    });
+  };
+
   pagNav?.addEventListener('click', e => {
     const numBtn = e.target.closest('[data-page-num]');
     const navBtn = e.target.closest('[data-page-nav]');
     const toggleBtn = e.target.closest('[data-page-toggle]');
+    const viaKey = e.detail === 0;
     if (numBtn) {
       const next = Number(numBtn.dataset.pageNum);
-      if (next !== page) { page = next; render(true); }
+      if (next !== page) {
+        page = next;
+        render(true);
+        if (viaKey) pagNav.querySelector(`[data-page-num="${page}"]`)?.focus();
+      }
     } else if (navBtn) {
-      page += navBtn.dataset.pageNav === 'next' ? 1 : -1;
+      const dir = navBtn.dataset.pageNav;
+      page += dir === 'next' ? 1 : -1;
       render(true);
+      if (viaKey) {
+        const btn = pagNav.querySelector(`[data-page-nav="${dir}"]`);
+        (btn && !btn.disabled ? btn : pagNav.querySelector(`[data-page-num="${page}"]`))?.focus();
+      }
     } else if (toggleBtn) {
       showAll = !showAll;
       render(false);
+      if (viaKey) pagNav.querySelector('[data-page-toggle]')?.focus();
     }
   }, opts);
 
-  input?.addEventListener('input', () => { page = 1; render(); }, opts);
+  pagNav?.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const btns = [...pagNav.querySelectorAll('button:not(:disabled)')];
+    const i = btns.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    const next = btns[e.key === 'ArrowRight' ? Math.min(i + 1, btns.length - 1) : Math.max(i - 1, 0)];
+    next?.focus();
+  }, opts);
+
+  input?.addEventListener('input', () => { page = 1; scheduleRender(); }, opts);
   input?.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (input.value) { input.value = ''; page = 1; render(); }
@@ -259,11 +300,12 @@
     setSearch(true, true);
   }, opts);
 
-  document.addEventListener('click', e => {
-    if (e.target.closest('.lang-btn')) setTimeout(() => { texts(); render(); }, 0);
-  }, opts);
+  document.addEventListener('arlingkin:langchange', () => { texts(); render(); }, opts);
   document.addEventListener('DOMContentLoaded', () => { texts(); render(); }, { once: true });
-  addEventListener('pagehide', () => controller.abort(), { once: true });
+  addEventListener('pagehide', () => {
+    if (inputFrame !== null) cancelAnimationFrame(inputFrame);
+    controller.abort();
+  }, { once: true });
 
   setSearch(Boolean(input && input.value), false);
   setPanel(tag !== '');
