@@ -9,6 +9,7 @@
   const countEl = root.querySelector('[data-filter-count]');
   const emptyEl = root.querySelector('[data-filter-empty]');
   const moreBtn = root.querySelector('[data-filter-more]');
+  const moreWrap = moreBtn?.closest('.filter-more') || root.querySelector('.filter-more');
   const clearBtn = root.querySelector('[data-filter-clear]');
   const searchWrap = root.querySelector('[data-filter-search]');
   const searchBtn = root.querySelector('[data-filter-search-toggle]');
@@ -38,8 +39,18 @@
   let tag = params.get('tag') || '';
   if (!chips.some(c => c.dataset.filterTag === tag)) tag = '';
   if (input) input.value = params.get('q') || '';
-  let limit = PAGE;
+  let page = Math.max(1, parseInt(params.get('page'), 10) || 1);
+  let showAll = false;
   let first = true;
+
+  let pagNav = null;
+  if (moreWrap) {
+    if (moreBtn) moreBtn.hidden = true;
+    pagNav = document.createElement('nav');
+    pagNav.className = 'pagination';
+    pagNav.hidden = true;
+    moreWrap.appendChild(pagNav);
+  }
 
   chips.forEach(chip => {
     const id = chip.dataset.filterTag;
@@ -63,17 +74,19 @@
     panelBtn.setAttribute('aria-expanded', String(open));
   };
 
-  const pop = el => {
+  const pop = (el, idx = 0) => {
     el.classList.remove('filter-pop');
+    el.style.setProperty('--pop-i', Math.min(idx, 6));
     void el.offsetWidth;
     el.classList.add('filter-pop');
-    setTimeout(() => el.classList.remove('filter-pop'), 600);
+    setTimeout(() => el.classList.remove('filter-pop'), 650);
   };
 
   const syncUrl = q => {
     const next = new URLSearchParams();
     if (q) next.set('q', q);
     if (tag) next.set('tag', tag);
+    if (page > 1 && !showAll) next.set('page', String(page));
     const keepLang = new URLSearchParams(location.search).get('lang');
     if (keepLang) next.set('lang', keepLang);
     const qs = next.toString();
@@ -89,28 +102,71 @@
     if (searchClear) { const l = tr('filter.clearq', 'Clear search'); searchClear.setAttribute('aria-label', l); searchClear.title = l; }
   };
 
-  const render = () => {
+  const renderPagination = (totalPages, pagedTotal) => {
+    if (!pagNav) return;
+    pagNav.setAttribute('aria-label', tr('filter.pagelabel', 'Pagination'));
+    if (pagedTotal <= PAGE) {
+      pagNav.hidden = true;
+      pagNav.innerHTML = '';
+      return;
+    }
+    pagNav.hidden = false;
+    if (showAll) {
+      pagNav.innerHTML = `<button class="page-btn page-toggle" type="button" data-page-toggle>${tr('filter.paged', 'Show pages')}</button>`;
+      return;
+    }
+    const nums = [];
+    for (let i = 1; i <= totalPages; i++) {
+      if (totalPages <= 7 || i === 1 || i === totalPages || Math.abs(i - page) <= 1) nums.push(i);
+      else if (nums[nums.length - 1] !== '…') nums.push('…');
+    }
+    const pageButtons = nums.map(n => n === '…'
+      ? '<span class="page-ellipsis" aria-hidden="true">…</span>'
+      : `<button class="page-btn${n === page ? ' is-active' : ''}" type="button" data-page-num="${n}"${n === page ? ' aria-current="page"' : ''}>${n}</button>`
+    ).join('');
+    pagNav.innerHTML = [
+      `<button class="page-btn page-prev" type="button" data-page-nav="prev"${page <= 1 ? ' disabled' : ''}>${tr('filter.prev', '← Prev')}</button>`,
+      `<div class="page-nums">${pageButtons}</div>`,
+      `<button class="page-btn page-next" type="button" data-page-nav="next"${page >= totalPages ? ' disabled' : ''}>${tr('filter.next', 'Next →')}</button>`,
+      `<button class="page-btn page-toggle" type="button" data-page-toggle>${tr('filter.showall', 'Show all')} (${pagedTotal})</button>`
+    ].join('');
+  };
+
+  const render = (scrollToPaged = false) => {
     const raw = input ? input.value.trim() : '';
     const terms = norm(raw).split(/\s+/).filter(Boolean);
     const active = terms.length > 0 || tag !== '';
-    const shown = new Set(rows.filter(r => (!tag || r.tags.includes(tag)) && terms.every(t => r.q.includes(t))));
-    let paged = 0;
-    if (!active) {
-      groups.filter(g => g.hasAttribute('data-paged')).forEach(g => {
-        rows.filter(r => r.group === g && shown.has(r)).slice(limit).forEach(r => { shown.delete(r); paged++; });
+    const matched = rows.filter(r => (!tag || r.tags.includes(tag)) && terms.every(t => r.q.includes(t)));
+    const shown = new Set(matched);
+    const pagedGroups = groups.filter(g => g.hasAttribute('data-paged'));
+    const pagedRows = matched.filter(r => pagedGroups.includes(r.group));
+    const totalPages = Math.max(1, Math.ceil(pagedRows.length / PAGE));
+    if (page > totalPages) page = totalPages;
+
+    if (!showAll && pagedRows.length > PAGE) {
+      const start = (page - 1) * PAGE;
+      const end = start + PAGE;
+      pagedRows.forEach((r, idx) => {
+        if (idx < start || idx >= end) shown.delete(r);
       });
     }
+
+    let popIdx = 0;
     rows.forEach(r => {
       const visible = shown.has(r);
-      if (visible && r.el.hidden && !first) pop(r.el);
+      if (visible && r.el.hidden && !first) pop(r.el, popIdx++);
       r.el.hidden = !visible;
+      if (visible) r.el.classList.add('in');
     });
     groups.forEach(g => { g.hidden = !rows.some(r => r.group === g && shown.has(r)); });
     idle.forEach(el => { el.hidden = active; });
-    if (moreBtn) moreBtn.hidden = paged === 0;
+    renderPagination(totalPages, pagedRows.length);
     if (emptyEl) emptyEl.hidden = shown.size > 0;
     if (countEl) {
-      const text = tr(`filter.count.${noun}`, 'Showing {n} of {t}').replace('{n}', shown.size).replace('{t}', rows.length);
+      let text = tr(`filter.count.${noun}`, 'Showing {n} of {t}').replace('{n}', shown.size).replace('{t}', rows.length);
+      if (!showAll && totalPages > 1) {
+        text += ` · ${tr('filter.page', 'Page {p} of {n}').replace('{p}', page).replace('{n}', totalPages)}`;
+      }
       if (countEl.textContent !== text) {
         countEl.textContent = text;
         if (!first && !reduce.matches) countEl.animate([{ opacity: .35, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
@@ -120,13 +176,32 @@
     syncUrl(raw);
     if (searchClear) searchClear.hidden = raw === '';
     if (panelBtn) panelBtn.dataset.active = tag ? '1' : '';
+    if (scrollToPaged && pagedGroups[0]) {
+      pagedGroups[0].scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'nearest' });
+    }
     first = false;
   };
 
-  input?.addEventListener('input', () => { limit = PAGE; render(); }, opts);
+  pagNav?.addEventListener('click', e => {
+    const numBtn = e.target.closest('[data-page-num]');
+    const navBtn = e.target.closest('[data-page-nav]');
+    const toggleBtn = e.target.closest('[data-page-toggle]');
+    if (numBtn) {
+      const next = Number(numBtn.dataset.pageNum);
+      if (next !== page) { page = next; render(true); }
+    } else if (navBtn) {
+      page += navBtn.dataset.pageNav === 'next' ? 1 : -1;
+      render(true);
+    } else if (toggleBtn) {
+      showAll = !showAll;
+      render(false);
+    }
+  }, opts);
+
+  input?.addEventListener('input', () => { page = 1; render(); }, opts);
   input?.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (input.value) { input.value = ''; limit = PAGE; render(); }
+    if (input.value) { input.value = ''; page = 1; render(); }
     else { setSearch(false); searchBtn?.focus(); }
   }, opts);
   searchBtn?.addEventListener('pointerdown', () => { ignoreBlur = true; setTimeout(() => { ignoreBlur = false; }, 300); }, opts);
@@ -138,20 +213,20 @@
     if (ignoreBlur || searchWrap.contains(e.relatedTarget)) return;
     setTimeout(() => { if (!searchWrap.contains(document.activeElement) && !input.value) setSearch(false); }, 0);
   }, opts);
-  searchClear?.addEventListener('click', () => { input.value = ''; limit = PAGE; render(); input.focus(); }, opts);
+  searchClear?.addEventListener('click', () => { input.value = ''; page = 1; render(); input.focus(); }, opts);
   panelBtn?.addEventListener('click', () => setPanel(!panel.classList.contains('open')), opts);
   chips.forEach(chip => chip.addEventListener('click', () => {
     const id = chip.dataset.filterTag;
     tag = id === tag ? '' : id;
-    limit = PAGE;
+    page = 1;
     render();
   }, opts));
-  moreBtn?.addEventListener('click', () => { limit += PAGE; render(); }, opts);
   clearBtn?.addEventListener('click', () => {
     if (input) input.value = '';
     setSearch(true, true);
     tag = '';
-    limit = PAGE;
+    page = 1;
+    showAll = false;
     render();
   }, opts);
   root.addEventListener('click', e => {
@@ -159,7 +234,7 @@
     if (!chip || !chips.some(c => c.dataset.filterTag === chip.dataset.tag)) return;
     e.preventDefault();
     tag = chip.dataset.tag;
-    limit = PAGE;
+    page = 1;
     setPanel(true);
     render();
     root.querySelector('.filter-bar')?.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });

@@ -515,3 +515,27 @@
   trail.appendChild(ol);
   header.insertAdjacentElement('afterend', trail);
 })();
+
+(() => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'back-top-fab';
+  btn.setAttribute('aria-label', 'Back to top');
+  btn.title = 'Back to top';
+  btn.textContent = '↑';
+  document.body.appendChild(btn);
+
+  let ticking = false;
+  const update = () => {
+    btn.classList.toggle('is-visible', scrollY > 420);
+    ticking = false;
+  };
+  addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  btn.addEventListener('click', () => {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  });
+  update();
+})();

@@ -11,4 +11,10 @@ Object.assign(T, {
   'filter.empty.desc': { en: "Try a shorter word or clear the filters.", id: "Coba kata yang lebih pendek atau hapus filter." },
   'filter.clear': { en: "CLEAR FILTERS", id: "HAPUS FILTER" },
   'filter.more': { en: "SHOW MORE ↓", id: "TAMPILKAN LAGI ↓" },
+  'filter.prev': { en: "← Prev", id: "← Seb" },
+  'filter.next': { en: "Next →", id: "Ber →" },
+  'filter.page': { en: "Page {p} of {n}", id: "Halaman {p} dari {n}" },
+  'filter.showall': { en: "Show all", id: "Tampilkan semua" },
+  'filter.paged': { en: "Show pages", id: "Per halaman" },
+  'filter.pagelabel': { en: "Pagination", id: "Paginasi" },
 });
