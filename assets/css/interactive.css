@@ -37,6 +37,7 @@
   --cyan: #168eaa;
   --violet: #7358c8;
   --orange: #d85b31;
+  --eyebrow: #0e7490;
   --glow-blue: 0 0 32px rgba(66,111,218,.08);
 }
 :root[data-theme="light"] .code-window { background: rgba(12,20,42,.9); color: #e7ebf5; }
@@ -457,7 +458,7 @@ h1 em, .display em {
 @keyframes em-shimmer { 50% { background-position: 100% 0; } }
 .eyebrow::before {
   content: ""; display: inline-block; width: 22px; height: 1px; margin-right: 10px; vertical-align: middle;
-  background: linear-gradient(90deg, var(--accent), transparent); transform-origin: left center;
+  background: linear-gradient(90deg, var(--eyebrow), transparent); transform-origin: left center;
   animation: eyebrow-line 3.6s ease-in-out infinite;
 }
 @keyframes eyebrow-line { 0%, 100% { transform: scaleX(.35); opacity: .5; } 50% { transform: scaleX(1); opacity: 1; } }
@@ -512,7 +513,6 @@ h1 em, .display em {
   .portrait::after { background: linear-gradient(135deg, var(--accent), transparent 55%); }
 }
 
-:root[data-theme="light"] .eyebrow { color: #3f62b8; }
 :root[data-theme="light"] .intro { color: #3d4760; }
 :root[data-theme="light"] .bio p { color: #3d4760; }
 :root[data-theme="light"] .bio p.lead { color: var(--ink); }

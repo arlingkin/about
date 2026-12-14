@@ -12,6 +12,7 @@
   --blue:    #78a6ff;
   --violet:  #ae8cff;
   --cyan:    #8ee8ff;
+  --eyebrow: #2fd4f5; /* fresh cyan-blue; every .eyebrow and its line read this */
   --matrix:  #00ff41;
 
   --font-sans: "DM Sans", Arial, sans-serif;
@@ -76,7 +77,7 @@ main#top { margin-top: 56px; }
 
 .hero { padding: 86px 0 62px; border-bottom: 1px solid var(--line); }
 .hero-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 50px; align-items: end; }
-.eyebrow { color: #a9c6ff; margin: 0 0 18px; }
+.eyebrow { color: var(--eyebrow); margin: 0 0 18px; }
 
 h1, .display {
   max-width: 900px;
