@@ -49,15 +49,13 @@ script bersama di `assets/js/main.js` (active nav, reveal animation, copy email)
 Situs utama sekarang memakai **Vercel** (`https://arlingkin.vercel.app`)
 dengan clean URLs (`/about`, `/skills`, ...), bukan lagi `arlingkin.web.app`.
 
-1. Pastikan project Vercel bernama **`arlingkin`** ada di akun kamu
-   (Import repo `arlingkin/about` di dashboard, rename project jadi `arlingkin`,
-   domain otomatis `arlingkin.vercel.app`).
-2. Buat token di [vercel.com/account/tokens](https://vercel.com/account/tokens).
-3. Buka repo GitHub → **Settings → Secrets and variables → Actions**.
-4. Tambah secret **`VERCEL_TOKEN`** dengan nilai token tadi.
-5. Workflow `vercel-deploy.yml` (aktif tiap push ke `main`):
-   - `vercel link --project arlingkin` → hubungkan ke project `arlingkin`
-   - `vercel pull/build/deploy --prod` → deploy ke production
+Deploy berjalan otomatis lewat integrasi Git Vercel: setiap push ke `main`
+jadi production deploy, branch dan PR jadi preview. Tidak ada workflow GitHub
+Actions dan tidak perlu `VERCEL_TOKEN`.
+
+1. Import repo `arlingkin/about` di dashboard Vercel, beri nama project **`arlingkin`**
+   (domain otomatis `arlingkin.vercel.app`).
+2. Pastikan integrasi Git aktif (Settings → Git) dan Production Branch = `main`.
 
 Build memakai `vercel.json` untuk clean URLs dan cache header.
 

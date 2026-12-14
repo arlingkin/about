@@ -46,7 +46,7 @@ Personal site and learning journal of **Arlingga**, built with plain HTML, CSS a
 │   ├── build.mjs                          # generator (header, footer, tools, notes, feed)
 │   └── inject-config.mjs                  # injects GitHub variables into site-config.js
 ├── app/public/                            # starter for the Firebase "app" subdomain
-├── .github/workflows/                     # build-check, vercel-deploy, firebase-hosting, github-pages
+├── .github/workflows/                     # build-check, firebase-hosting, github-pages, codeql
 ├── feed.xml, sitemap.xml, robots.txt
 ├── vercel.json, firebase.json, .firebaserc
 ├── SETUP.md                               # hosting and CI setup (Indonesian)
@@ -139,14 +139,13 @@ Pushing to `main` triggers the workflows in `.github/workflows/`:
 | Workflow | Target | Requires |
 | --- | --- | --- |
 | `build-check.yml` | verifies generated files are committed | nothing |
-| `vercel-deploy.yml` | Vercel (`arlingkin.vercel.app`) | secret `VERCEL_TOKEN` |
 | `firebase-hosting.yml` | Firebase Hosting (main site and `app` subdomain) | secret `FIREBASE_TOKEN` |
 | `github-pages.yml` | GitHub Pages | Pages source set to GitHub Actions |
 | `codeql.yml` | CodeQL scan of the JavaScript and the workflows (push, PR, weekly) | nothing (turn off "default setup" in Settings → Code security) |
 
 `.github/dependabot.yml` opens weekly grouped PRs for GitHub Actions versions.
 
-The Vercel and Firebase workflows skip themselves when their secret is not set. Full step-by-step instructions are in [SETUP.md](SETUP.md).
+Vercel (`arlingkin.vercel.app`) deploys through its own Git integration on every push to `main`, so it has no workflow here. The Firebase workflow skips itself when its secret is not set. Full step-by-step instructions are in [SETUP.md](SETUP.md).
 
 ## Tech notes
 
