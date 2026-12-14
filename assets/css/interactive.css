@@ -38,6 +38,8 @@
   --violet: #7358c8;
   --orange: #d85b31;
   --eyebrow: #0e7490;
+  --em: #0e7490; /* 5:1 on the light paper */
+  --em-2: #2a9d6b;
   --glow-blue: 0 0 32px rgba(66,111,218,.08);
 }
 :root[data-theme="light"] .code-window { background: rgba(12,20,42,.9); color: #e7ebf5; }
@@ -189,8 +191,8 @@
   font: italic 600 clamp(1.4rem, 3vw, 2rem)/1.3 var(--font-display); color: var(--ink);
 }
 .note-quote span {
-  color: var(--orange); padding: 0 .1em;
-  background: linear-gradient(transparent 62%, rgba(255,138,92,.28) 62%) no-repeat 0 0 / 0% 100%;
+  color: var(--em); padding: 0 .1em;
+  background: linear-gradient(transparent 62%, color-mix(in srgb, var(--em) 28%, transparent) 62%) no-repeat 0 0 / 0% 100%;
   transition: background-size 1.2s var(--ease) .35s;
 }
 .note-quote.in span { background-size: 100% 100%; }
@@ -451,7 +453,7 @@ p { text-wrap: pretty; }
 @keyframes bar-fill { to { transform: scaleX(1); } }
 
 h1 em, .display em {
-  background: linear-gradient(100deg, var(--orange) 0%, #ffc07a 45%, var(--orange) 70%);
+  background: linear-gradient(100deg, var(--em) 0%, var(--em-2) 45%, var(--em) 70%);
   background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: em-shimmer 7s ease-in-out infinite;
 }
