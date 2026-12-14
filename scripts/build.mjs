@@ -12,6 +12,8 @@ const projData = JSON.parse(read('data/projects.json'));
 const origin = site.url.replace(/\/$/, '');
 const analyticsId = site.analyticsId;
 if (!/^G-[A-Z0-9]+$/.test(analyticsId)) throw new Error('data/site.json: analyticsId must look like G-XXXXXXXXXX');
+const verifyToken = site.googleSiteVerification;
+if (!/^[\w-]+$/.test(verifyToken)) throw new Error('data/site.json: googleSiteVerification is missing or malformed');
 const GTAG_ORIGIN = 'https://www.googletagmanager.com';
 const byId = new Map(data.tools.map((tool) => [tool.id, tool]));
 
@@ -206,6 +208,12 @@ const syncAnalytics = (src) => {
   if (end < 0) throw new Error(`missing ${ANALYTICS_END}`);
   return src.slice(0, at) + analyticsBlock + src.slice(end + ANALYTICS_END.length);
 };
+// Search Console ownership tag: home page only, placed right after the robots meta.
+const VERIFY_TAG = /[ \t]*<meta name="google-site-verification"[^>]*>\n?/g;
+const syncVerification = (src, file) => {
+  if (file !== 'index.html') return src;
+  return src.replace(VERIFY_TAG, '').replace(/(<meta name="robots"[^>]*>\n)/, `$1  <meta name="google-site-verification" content="${verifyToken}">\n`);
+};
 const statsOwner = site.statsRepo.split('/')[0];
 const syncStats = (src) =>
   src
@@ -253,6 +261,7 @@ for (const [path, active] of Object.entries(pages)) {
   src = replaceInner(src, '<span class="chips-gen" data-build="projects-tags">', '</span>', projTagHtml);
   src = injectI18n(src, path);
   src = syncAnalytics(src);
+  src = syncVerification(src, path);
   pageSrc.set(path, src);
   src = syncHead(src, path);
   if (path === 'stats.html') src = syncStats(src);
