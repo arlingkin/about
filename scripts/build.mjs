@@ -10,6 +10,9 @@ const site = JSON.parse(read('data/site.json'));
 const idMeta = JSON.parse(read('data/meta-id.json'));
 const projData = JSON.parse(read('data/projects.json'));
 const origin = site.url.replace(/\/$/, '');
+const analyticsId = site.analyticsId;
+if (!/^G-[A-Z0-9]+$/.test(analyticsId)) throw new Error('data/site.json: analyticsId must look like G-XXXXXXXXXX');
+const GTAG_ORIGIN = 'https://www.googletagmanager.com';
 const byId = new Map(data.tools.map((tool) => [tool.id, tool]));
 
 const esc = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -186,6 +189,23 @@ const syncHead = (src, file) =>
     .replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${origin}/icons/og.jpg$2`)
     .replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${origin}/icons/og.jpg$2`)
     .replace(/("(?:@id|url|image)": ")https?:\/\/[^\/"]+/g, `$1${origin}`);
+// Analytics lives between markers so every page re-syncs from data/site.json. The init code is an
+// external file (assets/js/analytics.js) so the CSP needs no extra inline-script hash.
+const ANALYTICS_START = '<!-- analytics:start -->';
+const ANALYTICS_END = '<!-- analytics:end -->';
+const analyticsBlock = [
+  ANALYTICS_START,
+  `  <script async src="${GTAG_ORIGIN}/gtag/js?id=${analyticsId}"></script>`,
+  '  <script src="/assets/js/analytics.js"></script>',
+  `  ${ANALYTICS_END}`,
+].join('\n');
+const syncAnalytics = (src) => {
+  const at = src.indexOf(ANALYTICS_START);
+  if (at < 0) return src.replace('</head>', `  ${analyticsBlock}\n</head>`);
+  const end = src.indexOf(ANALYTICS_END, at);
+  if (end < 0) throw new Error(`missing ${ANALYTICS_END}`);
+  return src.slice(0, at) + analyticsBlock + src.slice(end + ANALYTICS_END.length);
+};
 const statsOwner = site.statsRepo.split('/')[0];
 const syncStats = (src) =>
   src
@@ -232,6 +252,7 @@ for (const [path, active] of Object.entries(pages)) {
   src = replaceInner(src, '<div data-build="projects-archive">', LIST_END, projArchiveHtml);
   src = replaceInner(src, '<span class="chips-gen" data-build="projects-tags">', '</span>', projTagHtml);
   src = injectI18n(src, path);
+  src = syncAnalytics(src);
   pageSrc.set(path, src);
   src = syncHead(src, path);
   if (path === 'stats.html') src = syncStats(src);
@@ -242,6 +263,7 @@ for (const [path, active] of Object.entries(pages)) {
 
 write('sitemap.xml', read('sitemap.xml').replace(/<loc>https?:\/\/[^\/<]+/g, `<loc>${origin}`));
 write('robots.txt', read('robots.txt').replace(/(Sitemap: )https?:\/\/[^\/\s]+/, `$1${origin}`));
+write('assets/js/analytics.js', read('assets/js/analytics.js').replace(/const GA_ID = '[^']*';/, `const GA_ID = '${analyticsId}';`));
 write('assets/js/stats.js', read('assets/js/stats.js').replace(/const REPO = '[^']*';/, `const REPO = '${site.statsRepo}';`));
 write('assets/src/footer-fx.js', read('assets/src/footer-fx.js').replace(/const SITE_REPO = '[^']*';/, `const SITE_REPO = '${site.repo}';`));
 
@@ -304,7 +326,7 @@ const hashes = [
   inline(/<script>(\(function\(\)\{var d=document[\s\S]*?)<\/script>/, 'boot script'),
   inline(/<script type="speculationrules">([\s\S]*?)<\/script>/, 'speculation rules'),
 ].join(' ');
-write('vercel.json', read('vercel.json').replace(/script-src [^;]*;/, `script-src 'self' ${hashes} 'inline-speculation-rules';`));
+write('vercel.json', read('vercel.json').replace(/script-src [^;]*;/, `script-src 'self' ${hashes} 'inline-speculation-rules' ${GTAG_ORIGIN};`));
 
 const stamp = (text) => createHash('sha256').update(text).digest('hex').slice(0, 12);
 const stale = JSON.parse(read('data/minify.json')).targets.filter(({ src, out }) => !existsSync(out) || !read(out).startsWith(`/*src:${stamp(read(src))}*/`)).map(({ out }) => out);

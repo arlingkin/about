@@ -2,5 +2,6 @@
   "url": "https://arlingkin.vercel.app",
   "repo": "arlingkin/about",
   "statsRepo": "arlingkin/arlingkin",
-  "iconBase": "icons/tools/"
+  "iconBase": "icons/tools/",
+  "analyticsId": "G-KP5N2LK0KF"
 }
