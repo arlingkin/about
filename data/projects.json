@@ -17,6 +17,26 @@
   },
   "projects": [
     {
+      "slug": "nufabase",
+      "featured": true,
+      "theme": "rain",
+      "tags": ["web", "school"],
+      "status": "live",
+      "url": "https://nufabase.web.app",
+      "title": { "en": "nufabase", "id": "nufabase" },
+      "desc": {
+        "en": "A school web project I build and maintain myself: data, layout, and deployment.",
+        "id": "Proyek web sekolah yang saya bangun dan rawat sendiri: dari data, layout, sampai deploy."
+      },
+      "badge": { "en": "SCHOOL PROJECT · LIVE", "id": "PROYEK SEKOLAH · LIVE" },
+      "cta": { "en": "VISIT SITE →", "id": "KUNJUNGI SITUS →" },
+      "art": {
+        "name": "project",
+        "props": { "name": "nufabase", "stage": "live", "focus": "one feature at a time" },
+        "comment": "still learning"
+      }
+    },
+    {
       "slug": "mdstudio",
       "featured": true,
       "tags": ["website", "markdown", "code", "compiler"],
@@ -37,26 +57,6 @@
         "name": "project",
         "props": { "name": "mdstudio", "type": "markdown workspace", "stack": "vanilla JS" },
         "comment": "write · preview · sync"
-      }
-    },
-    {
-      "slug": "nufabase",
-      "featured": true,
-      "theme": "rain",
-      "tags": ["web", "school"],
-      "status": "live",
-      "url": "https://nufabase.web.app",
-      "title": { "en": "nufabase", "id": "nufabase" },
-      "desc": {
-        "en": "A school web project I build and maintain myself: data, layout, and deployment.",
-        "id": "Proyek web sekolah yang saya bangun dan rawat sendiri: dari data, layout, sampai deploy."
-      },
-      "badge": { "en": "SCHOOL PROJECT · LIVE", "id": "PROYEK SEKOLAH · LIVE" },
-      "cta": { "en": "VISIT SITE →", "id": "KUNJUNGI SITUS →" },
-      "art": {
-        "name": "project",
-        "props": { "name": "nufabase", "stage": "live", "focus": "one feature at a time" },
-        "comment": "still learning"
       }
     },
     {
