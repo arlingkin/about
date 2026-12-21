@@ -9,14 +9,22 @@
   color: var(--cta-ink); transition: translate var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 .cta-box:hover, .cta-box:focus-visible { translate: 0 -3px; box-shadow: 0 18px 40px -18px rgba(79,70,229,.7); border-radius: 18px; }
-.cta-dark { --cta-bg: #050507; --cta-ink: #f7f8ff; }
+/* Both borders share one keyframe and period; the left one runs in reverse. */
+.cta-duo { --cta-ring-time: 8s; }
+.cta-dark {
+  --cta-ink: #f7f8ff; --cta-angle: 0deg;
+  background:
+    linear-gradient(#050507, #050507) padding-box,
+    conic-gradient(from var(--cta-angle), #7c3aed, #22d3ee, #fde68a, #2563eb, #7c3aed) border-box;
+  animation: cta-turn var(--cta-ring-time) linear infinite reverse;
+}
 /* Contact follows the site theme; the tinted wash and turning border are its accent. */
 .cta-theme {
   --cta-ink: #f7f8ff; --cta-angle: 0deg;
   background:
     linear-gradient(150deg, #2a1466, #0c1c4a 50%, #063f4c) padding-box,
     conic-gradient(from var(--cta-angle), #7c3aed, #22d3ee, #fde68a, #2563eb, #7c3aed) border-box;
-  animation: cta-turn 5s linear infinite;
+  animation: cta-turn var(--cta-ring-time) linear infinite;
 }
 :root[data-theme="light"] .cta-theme {
   --cta-ink: #10152a;
@@ -33,7 +41,7 @@
 .cta-fx { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; container-type: size; }
 .rocket { will-change: translate, opacity; position: absolute; left: var(--x); bottom: -40px; width: var(--s); height: var(--s); color: #a5f3fc; animation: rocket var(--t) cubic-bezier(.35,.1,.65,.9) var(--w) infinite both; }
 .rocket svg { position: relative; width: 100%; height: 100%; }
-.fog { position: absolute; left: 0; bottom: 0; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(196,181,253,.9), transparent 70%); opacity: 0; animation: fog 1.6s linear var(--w) infinite; }
+.fog { position: absolute; left: 0; bottom: 0; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(196,181,253,.9), transparent 70%); opacity: 0; animation: fog 2.2s linear var(--w) infinite; }
 @keyframes rocket { 0% { opacity: 0; } 20%, 70% { opacity: .75; } 100% { translate: calc(100cqh + 80px) calc(-100cqh - 80px); opacity: 0; } }
 @keyframes fog { 0% { opacity: 0; scale: .4; } 15% { opacity: .6; } 100% { translate: -30px 30px; scale: 2.6; opacity: 0; } }
 .bulb { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); color: #fde68a; opacity: 0; filter: drop-shadow(0 0 10px #fbbf24); animation: bulb var(--t) ease-in-out var(--w) infinite; }
@@ -67,4 +75,4 @@
 .article.is-pressed { animation: cta-press .14s cubic-bezier(.4,0,.2,1); box-shadow: 0 0 0 2px #2563eb, 0 0 28px rgba(124,58,237,.55); }
 @keyframes cta-press { 50% { scale: .94; } }
 @media (max-width: 600px) { .cta-box p { display: none; } }
-@media (prefers-reduced-motion: reduce) { .spark { display: none; } .cta-theme, .cta-icon { animation: none !important; } .cta-box:hover { translate: none; } }
+@media (prefers-reduced-motion: reduce) { .spark { display: none; } .cta-dark, .cta-theme, .cta-icon { animation: none !important; } .cta-box:hover { translate: none; } }
