@@ -12,6 +12,9 @@
   --blue:    #78a6ff;
   --violet:  #ae8cff;
   --cyan:    #8ee8ff;
+  /* Animated gradients. First colour = last so loops have no seam. */
+  --spectrum-bright: #8ee8ff, #78a6ff, #ae8cff, #ff8ad8, #ff9e7a, #ffd86b, #d9ff59, #5cf2c0, #8ee8ff;
+  --spectrum: var(--spectrum-bright);
   --em:      #2fd8f0; /* bright sea cyan for emphasised words (h1 em, note highlights) */
   --em-2:    #c8ff5e; /* lime flash in the h1 shimmer */
   --eyebrow: #2fd4f5; /* fresh cyan-blue; every .eyebrow and its line read this */
@@ -481,3 +484,5 @@ html.js .reveal-fade   { transform: none; }
 .project-soon-text { flex: 1 1 0; min-width: 0; }
 .project-soon-gif { flex: 0 0 100%; margin: 14px 0 0; }
 .project-soon-gif img { display: block; width: 100%; max-width: 720px; height: auto; border-radius: 8px; }
+
+@keyframes spectrum-flow { to { background-position: 150% 0; } }

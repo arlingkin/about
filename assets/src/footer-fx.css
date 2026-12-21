@@ -81,5 +81,5 @@
     linear-gradient(180deg, color-mix(in srgb, var(--cyan) 9%, transparent), transparent 96px);
 }
 .site-footer[data-fx="blue"].is-scan .footer-top > :not(.footer-brand) { animation: fx-freeze 1.1s steps(1, end) infinite; }
-.site-footer[data-fx="blue"] .footer-logo.is-scan .brand-mark { background: conic-gradient(from var(--note-angle), var(--cyan), var(--blue), color-mix(in srgb, var(--paper) 85%, var(--cyan)) 62%, var(--cyan)); animation: personal-note-orbit .9s linear infinite; }
+.site-footer[data-fx="blue"] .footer-logo.is-scan .brand-mark { background: conic-gradient(from var(--note-angle), var(--spectrum)); animation: personal-note-orbit .9s linear infinite; }
 @keyframes fx-freeze { 0%, 100% { opacity: 1; } 18% { opacity: .55; } 30% { opacity: 1; } 55% { opacity: .7; } 68% { opacity: 1; } }
