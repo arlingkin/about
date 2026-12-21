@@ -237,6 +237,11 @@ const idPage = (src, file) => {
   at('<meta property="og:locale:alternate" content="id_ID">', () => '<meta property="og:locale:alternate" content="en_US">');
   at('content="index, follow, max-image-preview:large"', () => 'content="noindex, follow"');
   at(/((?:href|src)=")((?:assets|icons)\/)/g, (_, a, p) => `${a}/${p}`);
+  if (file === 'index.html') { // home CTA text ships in Indonesian, so /id is right even before JS or with a stale module
+    const strings = {};
+    new Function('T', read('assets/js/i18n/home.js'))(strings);
+    at(/(data-i18n="(home\.cta\.[^"]+)">)[^<]*/g, (all, open, key) => (strings[key] ? open + esc(strings[key].id) : all));
+  }
   return src;
 };
 
@@ -302,7 +307,7 @@ const generatedKeys = new Set(entries.map(([key]) => key));
 const missing = [];
 for (const [file, html] of pageSrc) {
   const have = new Set();
-  for (const m of html.matchAll(/<script src="\/?(assets\/js\/[^"]+\.js)"/g)) {
+  for (const m of html.matchAll(/<script src="\/?(assets\/js\/[^"]+\.js)(?:\?v=\d+)?"/g)) {
     if (m[1] === 'assets/js/tools-i18n.js') generatedKeys.forEach((k) => have.add(k));
     else if (m[1].startsWith('assets/js/i18n/') || m[1] === 'assets/js/404.js') keysOf(read(m[1])).forEach((k) => have.add(k));
   }
