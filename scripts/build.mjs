@@ -130,7 +130,7 @@ const projFeature = (p) => {
   ].join('\n');
 };
 const projRow = (p, index) =>
-  `            <a class="project-row reveal" ${projAttrs(p)} ${projLink(p)}><span class="project-num">${num(index)}</span><div class="project-main"><h3 data-i18n="projects.${p.slug}.title">${esc(p.title.en)}</h3><p data-i18n="projects.${p.slug}.desc">${esc(p.desc.en)}</p>${projMeta(p)}</div><span class="project-link" data-i18n="projects.${p.slug}.cta">${esc(p.cta.en)}</span></a>`;
+  `            <a class="project-row reveal" ${projAttrs(p)} ${projLink(p)}><span class="project-num">${num(index)}</span><div class="project-main"><h3>${projImg(p, '', 40)}<span data-i18n="projects.${p.slug}.title">${esc(p.title.en)}</span></h3><p data-i18n="projects.${p.slug}.desc">${esc(p.desc.en)}</p>${projMeta(p)}</div><span class="project-link" data-i18n="projects.${p.slug}.cta">${esc(p.cta.en)}</span></a>`;
 const projFeaturedHtml = featuredProjects.map(projFeature).join('\n');
 const projArchiveHtml = otherProjects.map((p, i) => projRow(p, featuredProjects.length + i + 1)).join('\n');
 const projTagHtml = chipButtons('projects.type', projTypes, projects.map((p) => p.tags));
