@@ -10,4 +10,7 @@ Object.assign(T, {
   'contact.yt.desc': { en: "Longer videos: tutorials and walkthroughs.", id: "Video lebih panjang: tutorial dan walkthrough." },
   'contact.tg.desc': { en: "Quick messages.", id: "Untuk pesan singkat." },
   'contact.coffee.desc': { en: "If something here helped you, you can buy me a coffee.", id: "Kalau ada yang membantu, boleh traktir saya kopi." },
+  'contact.social.kbd':   { en:'social', id:'sosial' },
+  'contact.support.kbd':  { en:'support · optional', id:'dukungan · opsional' },
+  'contact.coffee.title': { en:'Buy me a coffee', id:'Traktir saya kopi' },
 });
