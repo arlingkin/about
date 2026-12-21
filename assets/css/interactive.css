@@ -940,7 +940,10 @@ html.js .contact-card.reveal.reveal-instant { animation: none; }
 }
 @keyframes nav-drop { from { opacity: 0; transform: translateY(-6px); } }
 
-.proj-logo { display: inline-block; width: 40px; height: 40px; margin-right: 14px; vertical-align: -.2em; }
+.proj-logo { display: inline-block; width: 40px; height: 40px; margin-right: 14px; vertical-align: middle; border-radius: 10px; }
+.project-links { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.project-link--alt { opacity: .75; }
+.project-link--alt:hover, .project-link--alt:focus-visible { opacity: 1; }
 .proj-logo--art { width: 56px; height: 56px; margin: 0 0 14px; }
 .link-row { display: flex; flex-wrap: wrap; gap: 18px; margin-top: auto; }
 .link-row .read-link { margin-top: 0; }

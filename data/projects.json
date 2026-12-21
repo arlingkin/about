@@ -83,15 +83,33 @@
     },
     {
       "slug": "dalim",
-      "tags": ["mobile"],
+      "tags": [
+        "mobile",
+        "code"
+      ],
       "status": "live",
       "url": "https://github.com/arlingkin/dalim/releases",
-      "title": { "en": "dalim — data limit", "id": "dalim — batas data" },
-      "desc": {
-        "en": "My newest one: an Android app that tracks your daily data quota (kuota). Get the latest APK from the GitHub releases.",
-        "id": "Yang terbaru: aplikasi Android untuk memantau kuota harian. APK terbaru ada di rilis GitHub."
+      "stable": {
+        "url": "https://github.com/arlingkin/dalim/releases/tag/v0.3.1",
+        "label": {
+          "en": "STABLE v0.3.1 ↗",
+          "id": "STABIL v0.3.1 ↗"
+        }
       },
-      "cta": { "en": "GET LATEST RELEASE →", "id": "AMBIL RILIS TERBARU →" }
+      "image": "https://raw.githubusercontent.com/arlingkin/dalim/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "stack": ["Kotlin", "Android"],
+      "title": {
+        "en": "dalim — data limit",
+        "id": "dalim — batas data"
+      },
+      "desc": {
+        "en": "An Android app that tracks mobile data against a daily, weekly or monthly budget and locks the screen when you hit it. Bilingual, with usage history graphs.",
+        "id": "Aplikasi Android untuk memantau data seluler dengan batas harian, mingguan, atau bulanan, lalu mengunci layar saat batas tercapai. Dwibahasa, dengan grafik riwayat pemakaian."
+      },
+      "cta": {
+        "en": "LATEST RELEASE →",
+        "id": "RILIS TERBARU →"
+      }
     },
     {
       "slug": "lontar",
@@ -103,7 +121,6 @@
       ],
       "status": "beta",
       "url": "https://arlingkin.github.io/Lontar/",
-      "repo": "https://github.com/arlingkin/Lontar",
       "image": "https://raw.githubusercontent.com/arlingkin/Lontar/main/icon.svg",
       "stack": [
         "Rust",

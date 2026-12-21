@@ -129,8 +129,13 @@ const projFeature = (p) => {
     '          </article>',
   ].join('\n');
 };
-const projRow = (p, index) =>
-  `            <a class="project-row reveal" ${projAttrs(p)} ${projLink(p)}><span class="project-num">${num(index)}</span><div class="project-main"><h3>${projImg(p, '', 40)}<span data-i18n="projects.${p.slug}.title">${esc(p.title.en)}</span></h3><p data-i18n="projects.${p.slug}.desc">${esc(p.desc.en)}</p>${projMeta(p)}</div><span class="project-link" data-i18n="projects.${p.slug}.cta">${esc(p.cta.en)}</span></a>`;
+// A row with a second (stable) download cannot be one big <a>, so it renders as a <div> with two links.
+const projRow = (p, index) => {
+  const body = `<span class="project-num">${num(index)}</span><div class="project-main"><h3>${projImg(p, '', 40)}<span data-i18n="projects.${p.slug}.title">${esc(p.title.en)}</span></h3><p data-i18n="projects.${p.slug}.desc">${esc(p.desc.en)}</p>${projMeta(p)}</div>`;
+  const cta = `data-i18n="projects.${p.slug}.cta">${esc(p.cta.en)}`;
+  if (!p.stable) return `            <a class="project-row reveal" ${projAttrs(p)} ${projLink(p)}>${body}<span class="project-link" ${cta}</span></a>`;
+  return `            <div class="project-row reveal" ${projAttrs(p)}>${body}<div class="project-links"><a class="project-link" ${projLink(p)} ${cta}</a><a class="project-link project-link--alt" ${projLink({ ...p, url: p.stable.url })} data-i18n="projects.${p.slug}.stable">${esc(p.stable.label.en)}</a></div></div>`;
+};
 const projFeaturedHtml = featuredProjects.map(projFeature).join('\n');
 const projArchiveHtml = otherProjects.map((p, i) => projRow(p, featuredProjects.length + i + 1)).join('\n');
 const projTagHtml = chipButtons('projects.type', projTypes, projects.map((p) => p.tags));
@@ -298,6 +303,7 @@ for (const [id, label] of Object.entries(projTypes)) entries.push([`projects.typ
 for (const [id, label] of Object.entries(projStatus)) entries.push([`projects.status.${id}`, label]);
 for (const p of projects) {
   entries.push([`projects.${p.slug}.title`, p.title], [`projects.${p.slug}.desc`, p.desc], [`projects.${p.slug}.cta`, p.cta]);
+  if (p.stable) entries.push([`projects.${p.slug}.stable`, p.stable.label]);
   if (p.badge) entries.push([`projects.${p.slug}.badge`, p.badge]);
   if (p.repo) entries.push([`projects.${p.slug}.repo`, p.repoCta]);
 }
