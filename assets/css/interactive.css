@@ -158,28 +158,34 @@
 @property --note-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 
 .featured .feature-card.personal-note { position: relative; isolation: isolate; overflow: hidden; }
+/* Resonance card: one source sends a pulse and 4 weaker echoes, then rests. Only transform and opacity animate. */
+.featured .feature-card.personal-note { --echo-time: 5.6s; --echo-gap: .42s; border-color: color-mix(in srgb, var(--lime) 28%, transparent); }
 .featured .feature-card.personal-note::before {
-  content: ""; position: absolute; z-index: 3; inset: 0; padding: 2px; border-radius: inherit;
-  background:
-    conic-gradient(from var(--note-angle), transparent 0 40%, rgba(174,140,255,.2) 48%, #ae8cff 57%, #ff8ad8 65%, #ffd86b 74%, var(--lime) 82%, var(--cyan) 92%, #fff 98.5%, transparent 100%),
-    linear-gradient(rgba(216,224,255,.1), rgba(216,224,255,.1));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
-  animation: personal-note-orbit 6s linear infinite;
-}
-.featured .feature-card.personal-note::after {
-  content: ""; position: absolute; z-index: -1; inset: -30%; border-radius: 50%;
-  background: conic-gradient(from 0deg, transparent 0deg 60deg, rgba(255,138,216,.12) 105deg, rgba(174,140,255,.14) 140deg, rgba(142,232,255,.16) 185deg, rgba(217,255,89,.11) 235deg, transparent 290deg 360deg);
-  filter: blur(34px); opacity: .55; pointer-events: none;
-  animation: personal-note-glow 9s linear infinite;
+  content: ""; position: absolute; z-index: 3; inset: 0; border: 1px solid var(--lime); border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 26px color-mix(in srgb, var(--lime) 24%, transparent);
+  opacity: 0; animation: echo-edge var(--echo-time) ease-out infinite;
 }
 .featured .feature-card.personal-note > * { position: relative; z-index: 1; }
-.personal-note-tag { background: linear-gradient(100deg, var(--spectrum-bright)); background-size: 300% 100%; animation: spectrum-flow 12s linear infinite; }
-.personal-note .code-art { background-size: 220% 220%; animation: personal-note-art 14s ease-in-out infinite alternate; }
+.personal-note-tag { background: var(--lime); color: #10152a; }
+.featured .feature-card.personal-note .code-art { position: relative; overflow: hidden; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--lime) 30%, #0b1426), #0b1426 70%); }
+.featured .feature-card.personal-note .code-art::before { display: none; }
+.personal-note .code-art > .code-window { position: relative; z-index: 1; border-color: color-mix(in srgb, var(--lime) 38%, transparent); }
+.featured .feature-card.personal-note .code-window { background: rgba(8,14,32,.68); }
+.echo { position: absolute; inset: 0; pointer-events: none; }
+.echo i {
+  --n: 0; --peak: 1;
+  position: absolute; left: 50%; top: 50%; width: max(135%, 400px); aspect-ratio: 1; translate: -50% -50%;
+  border: 3px solid var(--lime); border-radius: 50%; box-shadow: 0 0 22px color-mix(in srgb, var(--lime) 70%, transparent), inset 0 0 26px color-mix(in srgb, var(--lime) 45%, transparent);
+  opacity: 0; transform: scale(.2); will-change: transform, opacity;
+  animation: echo-wave var(--echo-time) cubic-bezier(.3, .35, .55, 1) calc(var(--n) * var(--echo-gap)) infinite;
+}
+.echo i:nth-child(2) { --n: 1; --peak: .76; border-width: 2.5px; }
+.echo i:nth-child(3) { --n: 2; --peak: .55; border-width: 2px; }
+.echo i:nth-child(4) { --n: 3; --peak: .36; border-width: 1.5px; }
 .personal-note .code-window { animation: float 7s ease-in-out infinite; }
 @keyframes personal-note-orbit { to { --note-angle: 360deg; } }
-@keyframes personal-note-glow { to { transform: rotate(360deg); } }
-@keyframes personal-note-art { 0% { background-position: 0% 20%; } 100% { background-position: 100% 80%; } }
+@keyframes echo-wave { 0% { opacity: 0; transform: scale(.2); } 8%, 30% { opacity: var(--peak); } 66%, 100% { opacity: 0; transform: scale(1.1); } }
+@keyframes echo-edge { 0%, 24% { opacity: 0; } 32% { opacity: .9; } 39% { opacity: .15; } 44% { opacity: .55; } 51% { opacity: .08; } 56% { opacity: .3; } 63% { opacity: .03; } 68% { opacity: .15; } 80%, 100% { opacity: 0; } }
 
 
 .note-body { max-width: 680px; margin: 56px auto 40px; }
@@ -208,8 +214,8 @@
 :root[data-theme="light"] .note-body p { color: #3d4760; }
 
 @media (prefers-reduced-motion: reduce) {
-  .featured .feature-card.personal-note::before, .featured .feature-card.personal-note::after,
-  .personal-note-tag, .personal-note .code-art, .personal-note .code-window { animation: none; }
+  .featured .feature-card.personal-note::before, .echo i, .personal-note .code-window { animation: none; }
+  .echo i { opacity: calc(var(--peak) * .5); transform: scale(calc(.55 + var(--n) * .16)); }
   .note-quote span { transition: none; background-size: 100% 100%; }
   [data-note-fonts] { transition: none; }
 }
