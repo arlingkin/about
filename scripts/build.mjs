@@ -169,12 +169,14 @@ const pages = {
 };
 
 const i18nPages = JSON.parse(read('data/i18n.json')).pages;
+// Content hash in the URL, so a cached language module can never lag behind new markup.
+const versionOf = (path) => createHash('sha256').update(read(path)).digest('hex').slice(0, 8);
 const injectI18n = (html, file) => {
   const mods = i18nPages[file];
   if (!mods) return html;
   const bare = html.replace(/[ \t]*<script src="\/?assets\/js\/i18n\/[^"]*"><\/script>\n?/g, '');
   return bare.replace(/<script src="(\/?)assets\/js\/main\.js"><\/script>/, (tag, slash) =>
-    ['core', ...mods].map((m) => `<script src="${slash}assets/js/i18n/${m}.js"></script>`).join('\n  ') + `\n  ${tag}`);
+    ['core', ...mods].map((m) => `<script src="${slash}assets/js/i18n/${m}.js?v=${versionOf(`assets/js/i18n/${m}.js`)}"></script>`).join('\n  ') + `\n  ${tag}`);
 };
 const pageSrc = new Map();
 
@@ -307,7 +309,7 @@ const generatedKeys = new Set(entries.map(([key]) => key));
 const missing = [];
 for (const [file, html] of pageSrc) {
   const have = new Set();
-  for (const m of html.matchAll(/<script src="\/?(assets\/js\/[^"]+\.js)(?:\?v=\d+)?"/g)) {
+  for (const m of html.matchAll(/<script src="\/?(assets\/js\/[^"]+\.js)(?:\?v=\w+)?"/g)) {
     if (m[1] === 'assets/js/tools-i18n.js') generatedKeys.forEach((k) => have.add(k));
     else if (m[1].startsWith('assets/js/i18n/') || m[1] === 'assets/js/404.js') keysOf(read(m[1])).forEach((k) => have.add(k));
   }
