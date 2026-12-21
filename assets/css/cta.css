@@ -1,19 +1,46 @@
-/* Home CTA pair (one light, one dark) sharing a single gradient.
+/* Home CTA pair (black projects box, theme-following contact box) sharing one gradient.
    Used by index.html; particles are created by assets/js/cta.js.
-   Box colours are fixed on purpose so the pair stays light/dark in both themes. */
-.cta-duo { --cta-grad: linear-gradient(120deg, #7c3aed, #2563eb 52%, #0e7490); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding: 28px 0 8px; }
+   Always two columns, including on phones. */
+.cta-duo { --cta-grad: linear-gradient(120deg, #7c3aed, #2563eb 52%, #0e7490); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 2vw, 20px); padding: 28px 0 8px; }
 .cta-box {
-  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
-  padding: 32px; border: 2px solid transparent; border-radius: 18px;
+  position: relative; isolation: isolate; overflow: hidden; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
+  padding: clamp(14px, 3vw, 32px); border: 2px solid transparent; border-radius: 18px;
   background: linear-gradient(var(--cta-bg), var(--cta-bg)) padding-box, var(--cta-grad) border-box;
   color: var(--cta-ink); transition: translate var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 .cta-box:hover, .cta-box:focus-visible { translate: 0 -3px; box-shadow: 0 18px 40px -18px rgba(79,70,229,.7); border-radius: 18px; }
-.cta-light { --cta-bg: #f7f8ff; --cta-ink: #10152a; }
-.cta-dark  { --cta-bg: #080d1d; --cta-ink: #f7f8ff; }
-.cta-box h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.08; letter-spacing: -.04em; }
+.cta-dark { --cta-bg: #050507; --cta-ink: #f7f8ff; }
+/* Contact follows the site theme; the tinted wash and turning border are its accent. */
+.cta-theme {
+  --cta-ink: #f7f8ff; --cta-angle: 0deg;
+  background:
+    linear-gradient(150deg, #2a1466, #0c1c4a 50%, #063f4c) padding-box,
+    conic-gradient(from var(--cta-angle), #7c3aed, #22d3ee, #fde68a, #2563eb, #7c3aed) border-box;
+  animation: cta-turn 5s linear infinite;
+}
+:root[data-theme="light"] .cta-theme {
+  --cta-ink: #10152a;
+  background:
+    linear-gradient(150deg, #fff, #efeaff 50%, #e0f7fc) padding-box,
+    conic-gradient(from var(--cta-angle), #7c3aed, #06b6d4, #f59e0b, #2563eb, #7c3aed) border-box;
+}
+:root[data-theme="light"] .cta-theme .spark { filter: brightness(.6) saturate(2); }
+@property --cta-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes cta-turn { to { --cta-angle: 360deg; } }
+.cta-art { display: flex; align-items: center; gap: 8px; height: 52px; }
+.cta-art svg { width: 48px; height: 48px; }
+.cta-art .cta-bulb { width: 28px; height: 28px; filter: drop-shadow(0 0 8px #fbbf24); animation: cta-glow 1.8s ease-in-out infinite; }
+.cta-rocket { animation: cta-fly 2.4s ease-in-out infinite; }
+.cta-flame { transform-origin: 17px 31px; animation: cta-flame .22s ease-in-out infinite alternate; }
+.cta-box.is-launch .cta-rocket { animation: cta-launch .35s ease-in forwards; }
+.cta-star { filter: drop-shadow(0 0 10px rgba(251,191,36,.8)); animation: cta-glow 2.4s ease-in-out infinite; }
+@keyframes cta-fly { 50% { translate: 5px -5px; } }
+@keyframes cta-flame { to { scale: 1.3; opacity: .7; } }
+@keyframes cta-glow { 50% { scale: 1.14; rotate: 8deg; } }
+@keyframes cta-launch { to { translate: 90px -90px; opacity: 0; } }
+.cta-box h2 { font-size: clamp(1.05rem, 3vw, 2.2rem); overflow-wrap: break-word; line-height: 1.08; letter-spacing: -.04em; }
 .cta-box p { max-width: 38ch; opacity: .8; }
-.cta-btn { margin-top: auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; background: var(--cta-grad); color: #fff; font-weight: 600; }
+.cta-btn { margin-top: auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0 clamp(12px, 2vw, 20px); font-size: clamp(.8rem, 1.6vw, 1rem); border-radius: 999px; background: var(--cta-grad); color: #fff; font-weight: 600; }
 .cta-box > :not(.spark) { position: relative; z-index: 1; }
 .spark {
   position: absolute; z-index: 0; pointer-events: none; width: var(--s); aspect-ratio: 1; left: var(--x); top: var(--y); background: var(--c); opacity: 0;
@@ -28,5 +55,5 @@
 }
 .article.is-pressed { animation: cta-press .13s ease-in-out; box-shadow: 0 0 0 2px #2563eb, 0 0 28px rgba(124,58,237,.55); }
 @keyframes cta-press { 50% { scale: .94; } }
-@media (max-width: 700px) { .cta-duo { grid-template-columns: 1fr; } .cta-box { padding: 24px; } }
-@media (prefers-reduced-motion: reduce) { .spark { display: none; } .cta-box:hover { translate: none; } }
+@media (max-width: 600px) { .cta-box p { display: none; } }
+@media (prefers-reduced-motion: reduce) { .spark { display: none; } .cta-theme, .cta-art * { animation: none !important; } .cta-box:hover { translate: none; } }

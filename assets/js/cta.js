@@ -1,4 +1,4 @@
-// Home CTA behaviour: scroll-and-press hand-off to /projects, and star sparks on the contact box.
+// Home CTA behaviour: scroll-and-press hand-off to /projects, and star sparks on both boxes.
 // Needs [data-cta-projects], #home-projects-card, [data-cta-sparkle]. Without JS both stay plain links.
 (() => {
   const SCROLL_MS = 220;
@@ -19,12 +19,14 @@
       clearTimeout(timer);
       busy = false;
       card.classList.remove('is-pressed');
+      link.classList.remove('is-launch');
     });
     link.addEventListener('click', (e) => {
       if (reduced.matches || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault(); // also tells main.js's page transition to skip this click
       if (busy) return;
       busy = true;
+      link.classList.add('is-launch');
       card.classList.add('in', 'reveal-instant');
       const from = scrollY;
       const box = card.getBoundingClientRect();
@@ -41,10 +43,9 @@
     });
   }
 
-  const box = document.querySelector('[data-cta-sparkle]');
-  if (!box || reduced.matches) return;
+  if (reduced.matches) return;
   const rand = (min, max) => min + Math.random() * (max - min);
-  const spark = (burst) => {
+  const spark = (box, burst) => {
     const el = document.createElement('i');
     el.className = burst ? 'spark spark-burst' : 'spark';
     el.setAttribute('aria-hidden', 'true');
@@ -64,10 +65,12 @@
     if (burst) el.addEventListener('animationend', () => el.remove(), { once: true });
     box.append(el);
   };
-  for (let i = 0; i < IDLE_SPARKS; i++) spark(false);
-  const burst = () => {
-    if (box.querySelector('.spark-burst')) return;
-    for (let i = 0; i < BURST_SPARKS; i++) spark(true);
-  };
-  ['pointerenter', 'pointerdown', 'focus'].forEach((type) => box.addEventListener(type, burst));
+  document.querySelectorAll('[data-cta-sparkle]').forEach((box) => {
+    for (let i = 0; i < IDLE_SPARKS; i++) spark(box, false);
+    const burst = () => {
+      if (box.querySelector('.spark-burst')) return;
+      for (let i = 0; i < BURST_SPARKS; i++) spark(box, true);
+    };
+    ['pointerenter', 'pointerdown', 'focus'].forEach((type) => box.addEventListener(type, burst));
+  });
 })();
