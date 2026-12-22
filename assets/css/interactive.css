@@ -430,12 +430,12 @@ p { text-wrap: pretty; }
 .tool-marquee-wrap::before, .tool-marquee-wrap::after { display: none; }
 .tool-chip { background: rgba(19,27,51,.55); }
 
-:is(.article, .skill, .icon-card, .auto-card, .contact-card, .project-row) { position: relative; isolation: isolate; }
-:is(.article, .skill, .icon-card, .auto-card, .contact-card, .project-row)::before {
+:is(.skill, .icon-card, .auto-card, .contact-card, .project-row) { position: relative; isolation: isolate; }
+:is(.skill, .icon-card, .auto-card, .contact-card, .project-row)::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .35s var(--ease);
   background: radial-gradient(260px circle at var(--px, 50%) var(--py, 50%), hsl(var(--acc-h) 100% 62% / .14), transparent 70%);
 }
-:is(.article, .skill, .icon-card, .auto-card, .contact-card, .project-row):hover::before { opacity: 1; }
+:is(.skill, .icon-card, .auto-card, .contact-card, .project-row):hover::before { opacity: 1; }
 :is(.skill, .icon-card, .auto-card, .contact-card)::after {
   content: ""; position: absolute; inset: 0; z-index: 1; padding: 1px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s var(--ease);
   background: radial-gradient(200px circle at var(--px, 50%) var(--py, 50%), hsl(var(--acc-h) 100% 66% / .75), transparent 65%);
@@ -646,18 +646,6 @@ h1 em, .display em {
   mask-image: radial-gradient(ellipse 70% 85% at 28% 40%, #000, transparent 75%);
 }
 
-.article {
-  padding-bottom: 56px; box-shadow: inset 0 2px 0 transparent;
-  transition: background var(--dur) var(--ease), transform var(--dur-slow) var(--ease), box-shadow var(--dur) var(--ease);
-}
-.article:hover { box-shadow: inset 0 2px 0 var(--accent); }
-.article::after {
-  content: "\2197"; position: absolute; right: 22px; bottom: 22px; font: 500 1.125rem/1 var(--font-mono);
-  color: var(--faint); opacity: .6; transform: translate(-4px, 4px);
-  transition: transform var(--dur) var(--ease-spring), opacity var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-.article:hover::after { color: var(--link); opacity: 1; transform: none; }
-
 #now { position: relative; overflow: hidden; }
 #now::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: linear-gradient(180deg, var(--accent), var(--accent-2)); }
 #now .now-list li { align-items: baseline; }
@@ -667,21 +655,62 @@ h1 em, .display em {
 #now .now-list li > span:last-child { color: var(--ink); font: 400 .9375rem/1.5 var(--font-sans); }
 #now .now-list li:hover > span:first-child { border-color: var(--accent); }
 
-.article-grid { grid-template-columns: repeat(4, 1fr); }
-@media (max-width: 1040px) {
-  .article-grid { grid-template-columns: repeat(2, 1fr); }
-  .article, .article:not(:first-child) { padding: 24px 24px 56px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .article:nth-child(odd) { padding-left: 0; }
-  .article:nth-child(even) { border-right: 0; }
-  .article:nth-last-child(-n+2) { border-bottom: 0; }
+/* Home section 02 cards: see-through, so the page background stays visible.
+   Moves use translate/scale because .reveal owns transform. --px/--py come from interactive.js and cta.js. */
+.article-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+html .article-grid > .article {
+  position: relative; isolation: isolate; overflow: hidden; display: block;
+  min-height: 265px; padding: 24px 22px 64px; border: 1px solid var(--line); border-radius: 18px;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity .6s var(--ease) var(--d, 0ms), transform .6s var(--ease) var(--d, 0ms),
+    translate .35s var(--ease-spring), scale .2s var(--ease), border-color .3s var(--ease);
 }
+.article .meta { color: var(--muted); }
+.article h3 { margin: 52px 0 12px; font-size: 25px; line-height: 1.05; letter-spacing: -.05em; transition: color .3s var(--ease), translate .35s var(--ease-spring); }
+.article p { color: var(--muted); font-size: .875rem; line-height: 1.5; }
+/* spectrum rim: only the 1.5px edge is painted */
+.article-grid .article::before {
+  content: ""; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, var(--spectrum)) 0 0 / 300% 100%; transition: opacity .3s var(--ease);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+/* arrow */
+.article-grid .article::after {
+  content: "\2197"; position: absolute; right: 18px; bottom: 18px; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; border: 1px solid var(--line); color: var(--faint); font: 500 1rem/1 var(--font-mono);
+  transition: rotate .35s var(--ease-spring), color .3s var(--ease), border-color .3s var(--ease);
+}
+.article-grid .article:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.article-grid .article:is(:focus-visible, :active, .is-picked) { border-color: transparent; }
+.article-grid .article:is(:focus-visible, :active, .is-picked)::before { opacity: 1; animation: spectrum-flow 3s linear infinite; }
+.article-grid .article:is(:focus-visible, :active, .is-picked) h3 { color: var(--blue); translate: 0 -3px; }
+.article-grid .article:is(:focus-visible, :active, .is-picked)::after { rotate: 45deg; color: var(--link); border-color: currentColor; }
+@media (hover: hover) {
+  html .article-grid > .article:hover { translate: 0 -6px; border-color: transparent; }
+  .article-grid .article:hover::before { opacity: 1; animation: spectrum-flow 3s linear infinite; }
+  .article-grid .article:hover h3 { color: var(--blue); translate: 0 -3px; }
+  .article-grid .article:hover::after { rotate: 45deg; color: var(--link); border-color: currentColor; }
+}
+html .article-grid > .article:active { scale: .97; }
+/* click: a soft ring grows from the pointer */
+.article-ripple {
+  position: absolute; left: var(--px, 50%); top: var(--py, 50%); width: 40px; height: 40px; margin: -20px; z-index: -1;
+  border-radius: 50%; pointer-events: none; border: 1px solid var(--blue);
+  background: radial-gradient(circle, transparent 30%, rgba(120,166,255,.28));
+  animation: article-ripple .45s var(--ease) forwards;
+}
+@keyframes article-ripple { to { scale: 18; opacity: 0; } }
+@media (max-width: 1040px) { .article-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 700px) {
   .article-grid { grid-template-columns: 1fr; }
-  .article, .article:not(:first-child), .article:nth-child(odd) { min-height: 0; padding: 22px 0 56px; border-right: 0; border-bottom: 1px solid var(--line); }
-  .article:last-child { border-bottom: 0; }
+  html .article-grid > .article { min-height: 0; }
   .article h3 { margin: 30px 0 9px; }
 }
-@media (prefers-reduced-motion: reduce) { .article, .article::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  html .article-grid > .article, .article h3, .article-grid .article::after { transition: none; }
+  html .article-grid > .article:is(:hover, :active) { translate: none; scale: none; }
+  .article-grid .article::before { animation: none !important; }
+}
 
 main#top { --home-gap: clamp(56px, 7vw, 96px); }
 main#top > section + section { margin-top: var(--home-gap); margin-bottom: 0; }
@@ -858,18 +887,18 @@ a, button, summary, label, [role="button"], input, select, textarea { touch-acti
 html.js .reveal:not(.in) { will-change: opacity, transform; }
 .scroll-progress { box-shadow: 0 0 10px rgba(120,166,255,.55); }
 @media (hover: hover) and (pointer: fine) {
-  :is(.article, .skill, .icon-card, .contact-card) { position: relative; }
-  :is(.article, .skill, .icon-card, .contact-card)::before {
+  :is(.skill, .icon-card, .contact-card) { position: relative; }
+  :is(.skill, .icon-card, .contact-card)::before {
     content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
     background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(120,166,255,.14), transparent 70%);
     transition: opacity var(--dur) var(--ease);
   }
-  :is(.article, .skill, .icon-card, .contact-card):hover::before { opacity: 1; }
+  :is(.skill, .icon-card, .contact-card):hover::before { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   html.js .reveal:not(.in) { filter: none; }
   .scroll-progress { box-shadow: none; }
-  :is(.article, .skill, .icon-card, .contact-card)::before { display: none; }
+  :is(.skill, .icon-card, .contact-card)::before { display: none; }
 }
 
 html.js .contact-grid.reveal { opacity: 1; transform: none; filter: none; transition: none; will-change: auto; }

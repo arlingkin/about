@@ -1,5 +1,5 @@
 // Home CTA behaviour: scroll-and-press hand-off to /projects, and animated backgrounds (rockets and bulbs, shooting stars).
-// Needs [data-cta-projects], #home-projects-card, [data-cta-fx]. Without JS both stay plain links.
+// Also the click ripple on section 02 cards. Needs [data-cta-projects], #home-projects-card, [data-cta-fx]; without JS all stay plain links.
 (() => {
   const SCROLL_MS = 300;
   const NAVIGATE_MS = 440;
@@ -48,6 +48,29 @@
       timer = setTimeout(() => { location.href = link.href; }, NAVIGATE_MS);
     });
   }
+
+  // Home cards: play the ripple before leaving the page.
+  const PICK_MS = 220;
+  const cards = document.querySelectorAll('.article-grid > .article');
+  cards.forEach((item) => item.addEventListener('click', (e) => {
+    if (reduced.matches || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (item.classList.contains('is-picked')) return;
+    const box = item.getBoundingClientRect();
+    const fromPointer = e.detail > 0; // keyboard clicks have no position: use the centre
+    item.style.setProperty('--px', fromPointer ? `${e.clientX - box.left}px` : '50%');
+    item.style.setProperty('--py', fromPointer ? `${e.clientY - box.top}px` : '50%');
+    const ripple = document.createElement('span');
+    ripple.className = 'article-ripple';
+    ripple.setAttribute('aria-hidden', 'true');
+    item.append(ripple);
+    item.classList.add('is-picked');
+    setTimeout(() => { location.href = item.href; }, PICK_MS);
+  }));
+  addEventListener('pageshow', () => cards.forEach((item) => { // back/forward cache restore
+    item.classList.remove('is-picked');
+    item.querySelector('.article-ripple')?.remove();
+  }));
 
   if (reduced.matches) return;
   const rand = (min, max) => min + Math.random() * (max - min);

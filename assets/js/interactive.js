@@ -344,7 +344,7 @@
   const controller = new AbortController();
   const opts = { signal: controller.signal, passive: true };
   const SPOT = '.article, .skill, .icon-card, .auto-card, .contact-card, .project-row';
-  const GLOW_CARD = '.article, .skill, .icon-card, .contact-card';
+  const GLOW_CARD = '.skill, .icon-card, .contact-card';
   const MAGNET = '.cta, .read-link, .to-top, .footer-copy, .theme-toggle';
   let glow = null, frame = null, last = null, magnet = null, glowOn = false, live = 0;
 
