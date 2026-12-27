@@ -17,15 +17,15 @@ body:has(.wl) .site-footer, body:has(.wl) .scroll-progress { display: none; }
 
 .wl-wiz { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 640px; margin: 0 auto; padding-top: 20px; }
 .wl-top { display: flex; align-items: flex-end; gap: 18px; }
-.wl-track { position: relative; flex: 1; height: 4px; margin-top: 46px; border-radius: 2px; background: var(--line); }
+.wl-track { container-type: inline-size; position: relative; flex: 1; height: 4px; margin-top: 46px; border-radius: 2px; background: var(--line); }
 .wl-bar {
   position: absolute; inset: 0; border-radius: inherit; background: var(--wl-grad);
   clip-path: inset(0 calc((1 - var(--p)) * (100% - 32px) + 16px) 0 0);
   transition: clip-path var(--wl-reveal) var(--wl-ease);
 }
 .wl-fig {
-  position: absolute; bottom: 6px; left: calc(var(--p) * (100% - 32px)); width: 32px; height: 40px; overflow: visible;
-  color: var(--wl-blue); transition: left var(--wl-reveal) var(--wl-ease);
+  position: absolute; bottom: 6px; left: 0; translate: calc(var(--p) * (100cqw - 32px)) 0; width: 32px; height: 40px; overflow: visible;
+  color: var(--wl-blue); transition: translate var(--wl-reveal) var(--wl-ease);
 }
 .wl-fig[data-dir="-1"] { transform: scaleX(-1); }
 .wl-fig [data-p] { display: none; }
