@@ -189,7 +189,8 @@
 
   document.addEventListener('arlingkin:langchange', updateGreeting, opts);
 
-  addEventListener('pagehide', () => {
+  addEventListener('pagehide', e => {
+    if (e.persisted) return;
     stopAmbient();
     clearTimeout(popTimeout);
     if (progressFrame !== null) cancelAnimationFrame(progressFrame);
@@ -311,7 +312,8 @@
     addEventListener('scroll', () => { if (frame === null) frame = requestAnimationFrame(step); }, { ...opts, passive: true });
   }
 
-  addEventListener('pagehide', () => {
+  addEventListener('pagehide', e => {
+    if (e.persisted) return;
     clearTimeout(swapTimer);
     channel?.close();
     controller.abort();
@@ -335,7 +337,7 @@
   document.addEventListener('pointerover', prefetch, opts);
   document.addEventListener('touchstart', prefetch, opts);
   document.addEventListener('focusin', prefetch, opts);
-  addEventListener('pagehide', () => controller.abort(), { once: true });
+  addEventListener('pagehide', e => e.persisted || controller.abort(), { once: true });
 })();
 
 (() => {
@@ -439,7 +441,8 @@
     if (e.target.closest?.('a, button')) burst(e.clientX, e.clientY);
   }, opts);
 
-  addEventListener('pagehide', () => {
+  addEventListener('pagehide', e => {
+    if (e.persisted) return;
     if (frame !== null) cancelAnimationFrame(frame);
     glow?.remove();
     controller.abort();
@@ -472,7 +475,7 @@
     if (entries.some(e => e.isIntersecting)) { io.disconnect(); load(); }
   }, { rootMargin: '0px 0px 800px 0px' });
   io.observe(footer);
-  addEventListener('pagehide', () => io.disconnect(), { once: true });
+  addEventListener('pagehide', e => e.persisted || io.disconnect(), { once: true });
 })();
 
 (() => {
@@ -533,9 +536,19 @@
     scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   }, { signal });
   document.addEventListener('arlingkin:langchange', syncLabel, { signal });
-  addEventListener('pagehide', () => {
+  addEventListener('pagehide', e => {
+    if (e.persisted) return;
     btn.remove();
     controller.abort();
   }, { once: true });
   update();
+})();
+
+(() => {
+  if (!('IntersectionObserver' in window)) return;
+  // The margin restarts a block just before it scrolls into view.
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => e.target.classList.toggle('anim-off', !e.isIntersecting));
+  }, { rootMargin: '120px 0px' });
+  document.querySelectorAll('main > *, .site-footer').forEach(el => io.observe(el));
 })();

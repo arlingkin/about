@@ -1022,3 +1022,6 @@ html.js.is-leaving main {
   html.js.is-leaving main { transition: none; opacity: 1; transform: none; }
   .pagination, .page-btn, .back-top-fab { transition: none; }
 }
+
+/* Off-screen blocks keep their animation state but stop spending GPU and battery (toggled by interactive.js). */
+.anim-off, .anim-off *, .anim-off::before, .anim-off::after, .anim-off *::before, .anim-off *::after { animation-play-state: paused !important; }

@@ -302,7 +302,8 @@
 
   document.addEventListener('arlingkin:langchange', () => { texts(); render(); }, opts);
   document.addEventListener('DOMContentLoaded', () => { texts(); render(); }, { once: true });
-  addEventListener('pagehide', () => {
+  addEventListener('pagehide', e => {
+    if (e.persisted) return;
     if (inputFrame !== null) cancelAnimationFrame(inputFrame);
     controller.abort();
   }, { once: true });

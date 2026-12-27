@@ -137,5 +137,5 @@
     const theme = themes[card.dataset.cardTheme];
     if (theme) theme(card, controller.signal);
   });
-  addEventListener('pagehide', () => controller.abort(), { once: true });
+  addEventListener('pagehide', e => e.persisted || controller.abort(), { once: true });
 })();

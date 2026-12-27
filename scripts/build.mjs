@@ -180,9 +180,11 @@ const injectI18n = (html, file) => {
   const mods = i18nPages[file];
   if (!mods) return html;
   const bare = html.replace(/[ \t]*<script src="\/?assets\/js\/i18n\/[^"]*"><\/script>\n?/g, '');
-  return bare.replace(/<script src="(\/?)assets\/js\/main\.js"><\/script>/, (tag, slash) =>
+  return bare.replace(/<script src="(\/?)assets\/js\/main\.js(?:\?v=\w+)?"><\/script>/, (tag, slash) =>
     ['core', ...mods].map((m) => `<script src="${slash}assets/js/i18n/${m}.js?v=${versionOf(`assets/js/i18n/${m}.js`)}"></script>`).join('\n  ') + `\n  ${tag}`);
 };
+const bust = (html) =>
+  html.replace(/((?:href|src)=")(\/?)(assets\/(?:css|js)\/[\w./-]+\.(?:css|js))(?:\?v=\w+)?"/g, (_, attr, slash, path) => `${attr}${slash}${path}?v=${versionOf(path)}"`);
 const pageSrc = new Map();
 
 const header = read('partials/header.html').trimEnd();
@@ -259,31 +261,6 @@ const write = (path, next) => {
   if (!check) { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, next); }
 };
 
-for (const [path, active] of Object.entries(pages)) {
-  let src = read(path);
-  src = replaceElement(src, '<header class="site-header" data-build="header">', '</header>', activate(header, active));
-  src = replaceElement(src, '<footer class="site-footer" data-build="footer">', '</footer>', footer);
-  src = replaceInner(src, '<div class="tool-marquee-track" data-build="marquee">', '</div>', featured.map(chip).join('\n') + '\n          ');
-  src = replaceInner(src, '<section aria-label="Skills grid" data-build="skill-groups">', '</section>', data.groups.map(group).join('\n\n') + '\n      ');
-  src = replaceInner(src, '<div data-build="notes-main">', LIST_END, mainHtml);
-  src = replaceInner(src, '<div data-build="notes-more">', LIST_END, moreHtml);
-  src = replaceInner(src, '<span class="chips-gen" data-build="notes-tags">', '</span>', noteTagHtml);
-  src = replaceInner(src, '<div data-build="projects-featured">', LIST_END, projFeaturedHtml);
-  src = replaceInner(src, '<div data-build="projects-archive">', LIST_END, projArchiveHtml);
-  src = replaceInner(src, '<span class="chips-gen" data-build="projects-tags">', '</span>', projTagHtml);
-  src = injectI18n(src, path);
-  src = syncAnalytics(src);
-  src = syncVerification(src, path);
-  pageSrc.set(path, src);
-  src = syncHead(src, path);
-  if (path === 'stats.html') src = syncStats(src);
-  write(path, src);
-  const idSrc = idPage(src, path);
-  if (idSrc) write(`id/${path}`, idSrc);
-}
-
-write('sitemap.xml', read('sitemap.xml').replace(/<loc>https?:\/\/[^\/<]+/g, `<loc>${origin}`));
-write('robots.txt', read('robots.txt').replace(/(Sitemap: )https?:\/\/[^\/\s]+/, `$1${origin}`));
 write('assets/js/analytics.js', read('assets/js/analytics.js').replace(/const GA_ID = '[^']*';/, `const GA_ID = '${analyticsId}';`));
 write('assets/js/stats.js', read('assets/js/stats.js').replace(/const REPO = '[^']*';/, `const REPO = '${site.statsRepo}';`));
 write('assets/src/footer-fx.js', read('assets/src/footer-fx.js').replace(/const SITE_REPO = '[^']*';/, `const SITE_REPO = '${site.repo}';`));
@@ -310,6 +287,31 @@ for (const p of projects) {
 const i18n = `Object.assign(T, {\n${entries.map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)},`).join('\n')}\n});\n`;
 write('assets/js/tools-i18n.js', i18n);
 
+for (const [path, active] of Object.entries(pages)) {
+  let src = read(path);
+  src = replaceElement(src, '<header class="site-header" data-build="header">', '</header>', activate(header, active));
+  src = replaceElement(src, '<footer class="site-footer" data-build="footer">', '</footer>', footer);
+  src = replaceInner(src, '<div class="tool-marquee-track" data-build="marquee">', '</div>', featured.map(chip).join('\n') + '\n          ');
+  src = replaceInner(src, '<section aria-label="Skills grid" data-build="skill-groups">', '</section>', data.groups.map(group).join('\n\n') + '\n      ');
+  src = replaceInner(src, '<div data-build="notes-main">', LIST_END, mainHtml);
+  src = replaceInner(src, '<div data-build="notes-more">', LIST_END, moreHtml);
+  src = replaceInner(src, '<span class="chips-gen" data-build="notes-tags">', '</span>', noteTagHtml);
+  src = replaceInner(src, '<div data-build="projects-featured">', LIST_END, projFeaturedHtml);
+  src = replaceInner(src, '<div data-build="projects-archive">', LIST_END, projArchiveHtml);
+  src = replaceInner(src, '<span class="chips-gen" data-build="projects-tags">', '</span>', projTagHtml);
+  src = injectI18n(src, path);
+  src = syncAnalytics(src);
+  src = syncVerification(src, path);
+  pageSrc.set(path, src);
+  src = syncHead(src, path);
+  if (path === 'stats.html') src = syncStats(src);
+  write(path, bust(src));
+  const idSrc = idPage(src, path);
+  if (idSrc) write(`id/${path}`, bust(idSrc));
+}
+
+write('sitemap.xml', read('sitemap.xml').replace(/<loc>https?:\/\/[^\/<]+/g, `<loc>${origin}`));
+write('robots.txt', read('robots.txt').replace(/(Sitemap: )https?:\/\/[^\/\s]+/, `$1${origin}`));
 const keysOf = (text) => new Set([...text.matchAll(/^\s*["']([^"']+)["']\s*:/gm)].map((m) => m[1]));
 const generatedKeys = new Set(entries.map(([key]) => key));
 const missing = [];

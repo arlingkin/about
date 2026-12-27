@@ -258,7 +258,8 @@
     observer.observe(root);
   }
 
-  addEventListener('pagehide', () => {
+  addEventListener('pagehide', e => {
+    if (e.persisted) return;
     stop();
     observer?.disconnect();
     controller.abort();

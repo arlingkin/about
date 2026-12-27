@@ -69,5 +69,5 @@ window.SKILL_VALUES = {
   document.addEventListener('arlingkin:langchange', () => {
     items.forEach(([card, base, value]) => setAria(card, base, value));
   }, { signal });
-  addEventListener('pagehide', () => controller.abort(), { once: true });
+  addEventListener('pagehide', e => e.persisted || controller.abort(), { once: true });
 })();

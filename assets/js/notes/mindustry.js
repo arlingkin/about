@@ -113,7 +113,8 @@
   label();
   sync();
 
-  addEventListener('pagehide', () => {
+  addEventListener('pagehide', e => {
+    if (e.persisted) return;
     clearTimeout(idle);
     if (raf !== null) cancelAnimationFrame(raf);
     observer?.disconnect();

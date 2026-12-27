@@ -72,7 +72,8 @@
   observer.observe(mark);
   const vis = new IntersectionObserver(([e]) => mark.classList.toggle('is-visible', e.isIntersecting));
   vis.observe(mark);
-  addEventListener('pagehide', () => {
+  addEventListener('pagehide', e => {
+    if (e.persisted) return;
     clearTimeout(guard);
     if (frame !== null) cancelAnimationFrame(frame);
     observer.disconnect(); vis.disconnect();
@@ -399,7 +400,8 @@
     if (visible) { ensureSha(); loop(true); } else clearTimeout(loopTimer);
   }, { threshold: .15 }) : null;
   if (observer) observer.observe(footer);
-  addEventListener('pagehide', () => {
+  addEventListener('pagehide', e => {
+    if (e.persisted) return;
     clearTimeout(loopTimer);
     clearTimeout(frameTimer);
     clearTimeout(holdTimer);

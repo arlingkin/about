@@ -102,5 +102,5 @@
     { threshold: .2 }
   );
   figures.forEach(fig => observer.observe(fig));
-  addEventListener('pagehide', () => observer.disconnect(), { once: true });
+  addEventListener('pagehide', e => e.persisted || observer.disconnect(), { once: true });
 })();

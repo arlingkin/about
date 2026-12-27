@@ -135,7 +135,7 @@ function revealOnScroll() {
   if (aboveFold.length) {
     requestAnimationFrame(() => aboveFold.forEach(el => el.classList.add('in')));
   }
-  if (pending > 0) addEventListener('pagehide', () => io.disconnect(), { once: true });
+  if (pending > 0) addEventListener('pagehide', e => e.persisted || io.disconnect(), { once: true });
 }
 
 function initPageTransitions() {
