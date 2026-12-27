@@ -166,10 +166,10 @@ const pages = {
   'stats.html': '/stats',
   'contact.html': '/contact',
   '404.html': null,
-  'notes/index.html': null,
-  'notes/mindustry.html': null,
-  'notes/trading.html': null,
-  'notes/simple-rockets-2.html': null,
+  'notes/index.html': '/notes',
+  'notes/mindustry.html': '/notes',
+  'notes/trading.html': '/notes',
+  'notes/simple-rockets-2.html': '/notes',
   'welcome.html': null,
 };
 
