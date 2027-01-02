@@ -351,6 +351,7 @@ const hashes = [
   inline(/<script type="speculationrules">([\s\S]*?)<\/script>/, 'speculation rules'),
 ].join(' ');
 write('vercel.json', read('vercel.json').replace(/script-src [^;]*;/, `script-src 'self' ${hashes} 'inline-speculation-rules' ${GTAG_ORIGIN};`));
+write('Caddyfile', read('Caddyfile').replace(/script-src [^;"]*;/, `script-src 'self' ${hashes} 'inline-speculation-rules' ${GTAG_ORIGIN};`));
 
 const stamp = (text) => createHash('sha256').update(text).digest('hex').slice(0, 12);
 const stale = JSON.parse(read('data/minify.json')).targets.filter(({ src, out }) => !existsSync(out) || !read(out).startsWith(`/*src:${stamp(read(src))}*/`)).map(({ out }) => out);

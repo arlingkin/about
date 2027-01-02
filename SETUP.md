@@ -89,3 +89,14 @@ Angka saat ini masih acak 56-87 sebagai placeholder.
 - Daftar catatan ada di `data/notes.json` (`featured: true` = catatan utama). `node scripts/build.mjs` membuat daftar di `/notes`, `feed.xml`, dan kunci i18n judul/deskripsi.
 - Halaman catatan baru: salin `notes/trading.html`, tambahkan kunci teksnya di `assets/js/main.js`, lalu tambahkan entri di `data/notes.json` dan `sitemap.xml`.
 - Email dirakit di `assets/js/mail.js` (tidak ada alamat mentah di HTML). Ubah alamat di file itu.
+
+## Deploy ke Fly.io
+
+Berkas: `fly.toml`, `Dockerfile`, `Caddyfile`, `.dockerignore`. Bisa dilakukan dari HP, tanpa terminal.
+
+1. Login di [fly.io/dashboard](https://fly.io/dashboard).
+2. Pilih **Launch from GitHub**, beri akses ke repo `arlingkin/about`, branch `main`.
+3. Fly memakai `fly.toml` yang ada. Kalau nama `arlingkin-about` sudah dipakai, ganti `app` di `fly.toml`.
+4. Aktifkan deploy otomatis saat push, lalu buka `https://<nama-app>.fly.dev`.
+
+`Caddyfile` meniru `vercel.json`. Kalau redirect atau header di sana berubah, ubah juga di `Caddyfile`.

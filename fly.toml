@@ -1,0 +1,26 @@
+# Fly.io: serves this static site with Caddy (see Dockerfile and Caddyfile).
+# `app` must be unique across Fly.io; change it here if the name is taken.
+app = "arlingkin-about"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Stop when idle to save cost; the next request starts a machine again.
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    timeout = "5s"
+    method = "GET"
+    path = "/robots.txt"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
